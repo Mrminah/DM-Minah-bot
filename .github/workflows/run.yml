@@ -22,9 +22,17 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           TWELVE_DATA_KEY: ${{ secrets.TWELVE_DATA_KEY }}
-      - name: Save signal log
+      - name: Early warnings
+        continue-on-error: true
+        run: python warn.py
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TWELVE_DATA_KEY: ${{ secrets.TWELVE_DATA_KEY }}
+      - name: Save logs
         run: |
           git config user.name "dm-minah"
           git config user.email "bot@users.noreply.github.com"
-          git add signals.json
-          git diff --cached --quiet || (git commit -m "update signals" && git push)
+          git add signals.json || true
+          git add warnings.json || true
+          git diff --cached --quiet || (git commit -m "update data" && git push)
