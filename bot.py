@@ -17,6 +17,9 @@ PROFILES = {
     "SCALP": {"entry": "5min", "trend": "15min", "rr": [1.5, 3, 5], "max_age": 12, "cooldown": 30},
     "SWING": {"entry": "1h", "trend": "4h", "rr": [2, 4, 6], "max_age": 25, "cooldown": 360},
 }
+# live pattern strategies for SWING. True = backtest-proven, False = watch only
+LIVE_PATTERNS = {"Turtle Soup": True, "CRT": True, "ICT": True,
+                 "Quasimodo": False, "Order Block": False}
 
 
 def fetch(interval, size=120):
@@ -73,14 +76,14 @@ def trend(c):
     ok = len(hi) > 1 and len(lo) > 1
     if e20 > e50 and cl[-1] > e50:
         return "UP", ok and hi[-1] > hi[-2] and lo[-1] > lo[-2]
-    if e20 < e50 and cl[-1] < e50:
-        return "DOWN", ok and hi[-1] < hi[-2] and lo[-1] < lo[-2]
+    if e50 > e20 and e50 > cl[-1]:
+        return "DOWN", ok and hi[-2] > hi[-1] and lo[-2] > lo[-1]
     return "RANGE", False
 
 
 def build(name, p, side, kind, strategy, entry, sl, a, score, bias, strict, ctime):
     risk = abs(entry - sl)
-    if risk < max(0.5 * a, MIN_RISK[name]) or risk > 3 * a:
+    if max(0.5 * a, MIN_RISK[name]) > risk or risk > 3 * a:
         return None
     if strict and risk > MAX_RISK[name]:
         return None
@@ -96,7 +99,7 @@ def build(name, p, side, kind, strategy, entry, sl, a, score, bias, strict, ctim
 def analyse(name, p, ec, tc, mode="new"):
     strict = mode != "old"
     last = ec[-1]
-    if mode == "new_session" and not (SESSION[0] <= last["t"].hour < SESSION[1]):
+    if mode == "new_session" and not (SESSION[1] > last["t"].hour >= SESSION[0]):
         return []
     ctime = (last["t"] + timedelta(minutes=MINS[p["entry"]])).strftime("%H:%M")
     bias, struct = trend(tc)
@@ -105,38 +108,38 @@ def analyse(name, p, ec, tc, mode="new"):
     a = atr(ec)
     rng = last["h"] - last["l"]
     strong = rng > 0 and abs(last["c"] - last["o"]) > 0.5 * rng
-    bull, bear = last["c"] > last["o"], last["c"] < last["o"]
+    bull, bear = last["c"] > last["o"], last["o"] > last["c"]
     hi, lo = swings(ec)
     er = eff(ec)
     gap = abs(e20 - e50) / a
     f = []
     # --- trend pullbacks ---
-    if bias == "UP" and e20 > e50 and last["l"] <= e20 + 0.1 * a and last["c"] > e20 and bull:
+    if bias == "UP" and e20 > e50 and e20 + 0.1 * a >= last["l"] and last["c"] > e20 and bull:
         score = 3 + struct + strong
         if not strict or (score >= 4 and er >= MIN_ER and gap >= MIN_GAP):
             sl = min(x["l"] for x in ec[-8:]) - 0.2 * a
             f.append(build(name, p, "BUY", "Continuation", "Price Action + EMA trend pullback",
                            last["c"], sl, a, score, bias, strict, ctime))
-    if bias == "DOWN" and e20 < e50 and last["h"] >= e20 - 0.1 * a and last["c"] < e20 and bear:
+    if bias == "DOWN" and e50 > e20 and last["h"] >= e20 - 0.1 * a and e20 > last["c"] and bear:
         score = 3 + struct + strong
         if not strict or (score >= 4 and er >= MIN_ER and gap >= MIN_GAP):
             sl = max(x["h"] for x in ec[-8:]) + 0.2 * a
             f.append(build(name, p, "SELL", "Continuation", "Price Action + EMA trend pullback",
                            last["c"], sl, a, score, bias, strict, ctime))
     # --- liquidity sweep reversals ---
-    if hi and last["h"] > hi[-1] and last["c"] < hi[-1] and bear:
+    if hi and last["h"] > hi[-1] and hi[-1] > last["c"] and bear:
         if strict:
             wick = last["h"] - max(last["o"], last["c"])
             deep = last["h"] - hi[-1] >= 0.15 * a
-            score = 2 + (bias == "DOWN") + (e20 < e50) + (bias == "DOWN" and struct)
+            score = 2 + (bias == "DOWN") + (e50 > e20) + (bias == "DOWN" and struct)
             ok = deep and wick >= 0.4 * rng and er >= MIN_ER and score >= 4
         else:
-            score = 3 + (bias != "UP") + (e20 < e50)
+            score = 3 + (bias != "UP") + (e50 > e20)
             ok = strong and score >= 4
         if ok:
             f.append(build(name, p, "SELL", "Reversal", "Liquidity sweep above swing high",
                            last["c"], last["h"] + 0.2 * a, a, score, bias, strict, ctime))
-    if lo and last["l"] < lo[-1] and last["c"] > lo[-1] and bull:
+    if lo and lo[-1] > last["l"] and last["c"] > lo[-1] and bull:
         if strict:
             wick = min(last["o"], last["c"]) - last["l"]
             deep = lo[-1] - last["l"] >= 0.15 * a
@@ -149,6 +152,55 @@ def analyse(name, p, ec, tc, mode="new"):
             f.append(build(name, p, "BUY", "Reversal", "Liquidity sweep below swing low",
                            last["c"], last["l"] - 0.2 * a, a, score, bias, strict, ctime))
     return [x for x in f if x]
+
+
+def pattern_signals(name, p, ec, tc):
+    """Turtle Soup, CRT, ICT (proven) + Quasimodo, Order Block (watch only)."""
+    try:
+        import patterns
+        det = patterns.detect_all(name, p, ec, tc)
+    except Exception as e:
+        print("pattern error:", e)
+        return []
+    out = []
+    for label, proven in LIVE_PATTERNS.items():
+        for s in det.get(label, []):
+            s = dict(s)
+            s["strategy"] = label
+            s["strategies"] = [label]
+            s["watch"] = not proven
+            if label == "ICT":
+                mem = [m for m in patterns.ICT_SET
+                       if any(x["side"] == s["side"] for x in det.get(m, []))]
+                s["strategy"] = "ICT confluence (" + " + ".join(mem) + ")"
+                s["strategies"] = ["ICT"] + mem
+            out.append(s)
+    return out
+
+
+def merge(found):
+    """One signal per side. Proven strategies win over watch-only."""
+    out = []
+    for side in ("BUY", "SELL"):
+        sigs = [s for s in found if s["side"] == side]
+        if not sigs:
+            continue
+        proven = [s for s in sigs if not s.get("watch")]
+        head = proven[0] if proven else sigs[0]
+        strats = []
+        for s in sigs:
+            for n in s["strategies"]:
+                if n not in strats:
+                    strats.append(n)
+        also = []
+        for s in sigs:
+            if s is not head and s["strategy"] != head["strategy"] and s["strategy"] not in also:
+                also.append(s["strategy"])
+        head["strategies"] = strats
+        head["also"] = also
+        head["watch"] = not proven
+        out.append(head)
+    return out
 
 
 def pips(a, b):
@@ -165,8 +217,11 @@ def fmt(s):
         prev = t
     word = "above" if s["side"] == "BUY" else "below"
     skip = s["zhi"] if s["side"] == "BUY" else s["zlo"]
-    return (f"{icon} {s['side']} XAUUSD | {s['profile']} ({s['tf']})\n"
-            f"Type: {s['kind']}\nStrategy: {s['strategy']}\n"
+    head = "👀 WATCH ONLY | " if s.get("watch") else ""
+    also = ("Also agrees: " + ", ".join(s["also"]) + "\n") if s.get("also") else ""
+    warn = "Limited testing, small sample. Demo only.\n" if s.get("watch") else ""
+    return (f"{head}{icon} {s['side']} XAUUSD | {s['profile']} ({s['tf']})\n"
+            f"Type: {s['kind']}\nStrategy: {s['strategy']}\n{also}{warn}"
             f"Entry: {s['entry']:.2f}\n"
             f"Entry zone: {s['zlo']:.2f} to {s['zhi']:.2f}\n"
             f"Signal candle closed: {s['ctime']} UTC\n"
@@ -205,9 +260,9 @@ def track(log, c5, now):
         buy = s["side"] == "BUY"
         label = f"{s['side']} XAUUSD | {s['profile']}"
         for x in c5:
-            if x["t"] < start or (checked and x["t"] <= checked):
+            if start > x["t"] or (checked and checked >= x["t"]):
                 continue
-            sl_hit = x["l"] <= cur if buy else x["h"] >= cur
+            sl_hit = (cur >= x["l"]) if buy else (x["h"] >= cur)
             if sl_hit:  # SL checked first = conservative
                 s["status"] = "closed"
                 if hits == 0:
@@ -222,7 +277,7 @@ def track(log, c5, now):
                     send(f"🟡 {label}\nTrailing stop hit at {cur:.2f} after TP{hits}. "
                          f"Profit secured from TP{hits-1}.")
                 break
-            while hits < 3 and ((x["h"] >= s["tps"][hits]) if buy else (x["l"] <= s["tps"][hits])):
+            while 3 > hits and ((x["h"] >= s["tps"][hits]) if buy else (s["tps"][hits] >= x["l"])):
                 hits += 1
                 tp = s["tps"][hits - 1]
                 p_ = f"{pips(tp, s['entry']):.0f} pips"
@@ -255,7 +310,7 @@ def shift_check(log, name, bias_now, found):
     for s in log:
         if s.get("status") != "open" or s["profile"] != name or s.get("warned"):
             continue
-        opposite = any(f["side"] != s["side"] for f in found)
+        opposite = any(f["side"] != s["side"] and not f.get("watch") for f in found)
         against = (s["side"] == "BUY" and bias_now == "DOWN") or \
                   (s["side"] == "SELL" and bias_now == "UP")
         flipped = against and bias_now != s["bias"]
@@ -274,7 +329,8 @@ def main():
     c5 = fetch("5min", 288)
     track(log, c5, now)
     for name, p in PROFILES.items():
-        if name == "SWING" and now.minute >= 10:
+        if name == "SWING" and now.minute > 9:
+            print(name, "skipped (checked at the top of each hour)")
             continue
         ec = c5[-120:] if p["entry"] == "5min" else fetch(p["entry"])
         tc = fetch(p["trend"])
@@ -283,11 +339,23 @@ def main():
             print(name, "market closed or data stale")
             continue
         found = analyse(name, p, ec, tc, MODE)
+        for s in found:
+            s["strategies"] = [s["strategy"]]
+            s["watch"] = False
+        if name == "SWING":
+            found += pattern_signals(name, p, ec, tc)
+        found = merge(found)
         print(name, "setups found:", len(found))
         shift_check(log, name, trend(tc)[0], found)
         for s in found:
-            recent = [x for x in log if x["profile"] == name and x["side"] == s["side"]
-                      and (now - datetime.fromisoformat(x["time"])).total_seconds() / 60 < p["cooldown"]]
+            recent = []
+            for x in log:
+                if x["profile"] != name or x["side"] != s["side"]:
+                    continue
+                mins = (now - datetime.fromisoformat(x["time"])).total_seconds() / 60
+                old = set(x.get("strategies", [x["strategy"]]))
+                if p["cooldown"] > mins and old & set(s["strategies"]):
+                    recent.append(x)
             if recent:
                 continue
             send(fmt(s))
