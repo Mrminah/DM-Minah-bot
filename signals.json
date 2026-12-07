@@ -469,7 +469,7 @@
   "status": "open",
   "hits": 0,
   "sl_now": 3788.583784857143,
-  "checked": "2026-12-07T18:10:00+00:00",
+  "checked": "2026-12-07T18:15:00+00:00",
   "warned": true
  },
  {
@@ -649,9 +649,10 @@
    "Liquidity sweep above swing high"
   ],
   "time": "2026-12-07T16:55:10.329939+00:00",
-  "status": "open",
+  "status": "closed",
   "hits": 1,
   "sl_now": 3759.58591,
-  "checked": "2026-12-07T18:10:00+00:00"
+  "checked": "2026-12-07T18:15:00+00:00",
+  "result": "TP1 then BE"
  }
 ]
