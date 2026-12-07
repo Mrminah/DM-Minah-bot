@@ -207,6 +207,10 @@ def pips(a, b):
     return abs(a - b) / PIP
 
 
+def tag_of(s):
+    return f"#{s['id']:03d} " if s.get("id") else ""
+
+
 def fmt(s):
     icon = "🟢" if s["side"] == "BUY" else "🔴"
     lines = []
@@ -220,7 +224,7 @@ def fmt(s):
     head = "👀 WATCH ONLY | " if s.get("watch") else ""
     also = ("Also agrees: " + ", ".join(s["also"]) + "\n") if s.get("also") else ""
     warn = "Limited testing, small sample. Demo only.\n" if s.get("watch") else ""
-    return (f"{head}{icon} {s['side']} XAUUSD | {s['profile']} ({s['tf']})\n"
+    return (f"{head}{icon} SIGNAL {tag_of(s)}| {s['side']} XAUUSD | {s['profile']} ({s['tf']})\n"
             f"Type: {s['kind']}\nStrategy: {s['strategy']}\n{also}{warn}"
             f"Entry: {s['entry']:.2f}\n"
             f"Entry zone: {s['zlo']:.2f} to {s['zhi']:.2f}\n"
@@ -234,14 +238,24 @@ def fmt(s):
             f"- TP1 hit: move SL to entry\n"
             f"- TP2 hit: move SL to TP1\n"
             f"- TP3 hit: close the trade\n"
-            f"I will message you at each step and warn you if the market shifts.\n"
+            f"I will reply to this message at each step and warn you if the market shifts.\n"
             f"Analysis only, not financial advice.")
 
 
-def send(text):
+def send(text, reply_to=None):
+    """Send a Telegram message. Returns its message id (or None)."""
+    params = {"chat_id": CHAT_ID, "text": text}
+    if reply_to:
+        params["reply_to_message_id"] = reply_to
+        params["allow_sending_without_reply"] = "true"
     url = f"https://api.telegram.org/bot{TOKEN}/sendMessage"
-    body = urllib.parse.urlencode({"chat_id": CHAT_ID, "text": text}).encode()
-    urllib.request.urlopen(url, data=body, timeout=20)
+    body = urllib.parse.urlencode(params).encode()
+    with urllib.request.urlopen(url, data=body, timeout=20) as r:
+        raw = r.read()
+    try:
+        return json.loads(raw)["result"]["message_id"]
+    except Exception:
+        return None
 
 
 def floor5(dt):
@@ -258,7 +272,8 @@ def track(log, c5, now):
         hits = s.get("hits", 0)
         cur = s.get("sl_now", s["sl"])
         buy = s["side"] == "BUY"
-        label = f"{s['side']} XAUUSD | {s['profile']}"
+        label = f"{tag_of(s)}{s['side']} XAUUSD | {s['profile']}"
+        rt = s.get("msg_id")
         for x in c5:
             if start > x["t"] or (checked and checked >= x["t"]):
                 continue
@@ -267,15 +282,15 @@ def track(log, c5, now):
                 s["status"] = "closed"
                 if hits == 0:
                     s["result"] = "SL"
-                    send(f"❌ {label}\nStopped out at SL {cur:.2f}\nEntry was {s['entry']:.2f}.")
+                    send(f"❌ {label}\nSL HIT at {cur:.2f}\nEntry was {s['entry']:.2f}.", rt)
                 elif hits == 1:
                     s["result"] = "TP1 then BE"
                     send(f"🟡 {label}\nPrice returned to entry {cur:.2f}. "
-                         f"Closed at breakeven after TP1. No loss.")
+                         f"Closed at breakeven after TP1. No loss.", rt)
                 else:
                     s["result"] = f"TP{hits} then SL"
                     send(f"🟡 {label}\nTrailing stop hit at {cur:.2f} after TP{hits}. "
-                         f"Profit secured from TP{hits-1}.")
+                         f"Profit secured from TP{hits-1}.", rt)
                 break
             while 3 > hits and ((x["h"] >= s["tps"][hits]) if buy else (s["tps"][hits] >= x["l"])):
                 hits += 1
@@ -283,15 +298,15 @@ def track(log, c5, now):
                 p_ = f"{pips(tp, s['entry']):.0f} pips"
                 if hits == 1:
                     cur = s["entry"]
-                    send(f"✅ {label}\nTP1 hit at {tp:.2f} (+{p_})\n"
-                         f"ACTION: move SL to entry {cur:.2f}. Trade is now risk-free.")
+                    send(f"✅ {label}\nTP1 HIT at {tp:.2f} (+{p_})\n"
+                         f"ACTION: move SL to entry {cur:.2f}. Trade is now risk-free.", rt)
                 elif hits == 2:
                     cur = s["tps"][0]
-                    send(f"✅✅ {label}\nTP2 hit at {tp:.2f} (+{p_})\n"
-                         f"ACTION: move SL to TP1 {cur:.2f}.")
+                    send(f"✅✅ {label}\nTP2 HIT at {tp:.2f} (+{p_})\n"
+                         f"ACTION: move SL to TP1 {cur:.2f}.", rt)
                 else:
-                    send(f"🏆 {label}\nTP3 hit at {tp:.2f} (+{p_})\n"
-                         f"ACTION: close the trade. Full target reached.")
+                    send(f"🏆 {label}\nTP3 HIT at {tp:.2f} (+{p_})\n"
+                         f"ACTION: close the trade. Full target reached.", rt)
             if hits == 3:
                 s["status"] = "closed"
                 s["result"] = "TP3"
@@ -303,7 +318,7 @@ def track(log, c5, now):
             s["status"] = "closed"
             s["result"] = "expired" if hits == 0 else f"TP{hits} then expired"
             send(f"⏱ {label}\nSignal expired after 24h. Consider closing manually "
-                 f"if still open.")
+                 f"if still open.", rt)
 
 
 def shift_check(log, name, bias_now, found):
@@ -316,10 +331,11 @@ def shift_check(log, name, bias_now, found):
         flipped = against and bias_now != s["bias"]
         if opposite or flipped:
             why = "an opposite setup has formed" if opposite else f"trend bias flipped to {bias_now}"
-            send(f"⚠️ MARKET SHIFT | {s['side']} XAUUSD {s['profile']}\n"
+            send(f"⚠️ MARKET SHIFT | {tag_of(s)}{s['side']} XAUUSD {s['profile']}\n"
                  f"Entry {s['entry']:.2f}. Reason: {why}.\n"
                  f"What to do: if in profit, secure it (close part or all or tighten SL). "
-                 f"If still near entry, consider closing early. The market may be reversing.")
+                 f"If still near entry, consider closing early. The market may be reversing.",
+                 s.get("msg_id"))
             s["warned"] = True
 
 
@@ -358,7 +374,8 @@ def main():
                     recent.append(x)
             if recent:
                 continue
-            send(fmt(s))
+            s["id"] = len(log) + 1
+            s["msg_id"] = send(fmt(s))
             s["time"] = now.isoformat()
             s["status"] = "open"
             s["hits"] = 0
