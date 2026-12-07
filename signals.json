@@ -469,7 +469,7 @@
   "status": "open",
   "hits": 0,
   "sl_now": 3788.583784857143,
-  "checked": "2026-12-07T15:40:00+00:00",
+  "checked": "2026-12-07T15:45:00+00:00",
   "warned": true
  },
  {
@@ -610,9 +610,10 @@
   "watch": false,
   "also": [],
   "time": "2026-12-07T14:05:10.770881+00:00",
-  "status": "open",
+  "status": "closed",
   "hits": 1,
   "sl_now": 3758.81911,
-  "checked": "2026-12-07T15:40:00+00:00"
+  "checked": "2026-12-07T15:45:00+00:00",
+  "result": "TP1 then BE"
  }
 ]
