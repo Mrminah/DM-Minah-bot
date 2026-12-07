@@ -393,11 +393,12 @@
   "watch": false,
   "also": [],
   "time": "2026-12-07T07:05:08.983901+00:00",
-  "status": "open",
+  "status": "closed",
   "hits": 1,
   "sl_now": 3763.65328,
-  "checked": "2026-12-07T11:45:00+00:00",
-  "warned": true
+  "checked": "2026-12-07T11:55:00+00:00",
+  "warned": true,
+  "result": "TP1 then BE"
  },
  {
   "profile": "SCALP",
@@ -468,7 +469,7 @@
   "status": "open",
   "hits": 0,
   "sl_now": 3788.583784857143,
-  "checked": "2026-12-07T11:45:00+00:00"
+  "checked": "2026-12-07T11:55:00+00:00"
  },
  {
   "profile": "SCALP",
@@ -502,6 +503,7 @@
   "time": "2026-12-07T11:55:10.087445+00:00",
   "status": "open",
   "hits": 0,
-  "sl_now": 3775.4948042857145
+  "sl_now": 3775.4948042857145,
+  "checked": "2026-12-07T11:55:00+00:00"
  }
 ]
