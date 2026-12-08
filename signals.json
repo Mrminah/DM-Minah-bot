@@ -800,11 +800,12 @@
   "id": 24,
   "msg_id": 101,
   "time": "2026-12-08T15:05:11.184435+00:00",
-  "status": "open",
+  "status": "closed",
   "hits": 0,
   "sl_now": 3764.3134527142856,
-  "checked": "2026-12-08T19:45:00+00:00",
-  "warned": true
+  "checked": "2026-12-08T19:50:00+00:00",
+  "warned": true,
+  "result": "SL"
  },
  {
   "profile": "SWING",
@@ -841,7 +842,7 @@
   "status": "open",
   "hits": 0,
   "sl_now": 3794.580485,
-  "checked": "2026-12-08T19:45:00+00:00"
+  "checked": "2026-12-08T19:50:00+00:00"
  },
  {
   "profile": "SWING",
@@ -878,6 +879,6 @@
   "status": "open",
   "hits": 0,
   "sl_now": 3753.7763652857143,
-  "checked": "2026-12-08T19:45:00+00:00"
+  "checked": "2026-12-08T19:50:00+00:00"
  }
 ]
