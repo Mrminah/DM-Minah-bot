@@ -998,7 +998,7 @@
   "status": "open",
   "hits": 0,
   "sl_now": 3733.8459380000004,
-  "checked": "2026-12-09T11:40:00+00:00",
+  "checked": "2026-12-09T11:45:00+00:00",
   "warned": true
  },
  {
@@ -1074,6 +1074,42 @@
   "status": "open",
   "hits": 0,
   "sl_now": 3792.108644,
-  "checked": "2026-12-09T11:40:00+00:00"
+  "checked": "2026-12-09T11:45:00+00:00"
+ },
+ {
+  "profile": "SCALP",
+  "tf": "5min",
+  "trend_tf": "15min",
+  "side": "BUY",
+  "kind": "Reversal",
+  "strategy": "Liquidity sweep below swing low",
+  "entry": 3775.75906,
+  "sl": 3773.6890789999998,
+  "rr": [
+   1.5,
+   3,
+   5
+  ],
+  "tps": [
+   3778.8640315000002,
+   3781.969003,
+   3786.1089650000004
+  ],
+  "score": 4,
+  "bias": "UP",
+  "zlo": 3775.5520619,
+  "zhi": 3776.27655525,
+  "ctime": "11:50",
+  "strategies": [
+   "Liquidity sweep below swing low"
+  ],
+  "watch": false,
+  "also": [],
+  "id": 32,
+  "msg_id": 121,
+  "time": "2026-12-09T11:55:09.249203+00:00",
+  "status": "open",
+  "hits": 0,
+  "sl_now": 3773.6890789999998
  }
 ]
