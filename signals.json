@@ -839,11 +839,12 @@
   "id": 25,
   "msg_id": 103,
   "time": "2026-12-08T16:05:12.616356+00:00",
-  "status": "open",
+  "status": "closed",
   "hits": 1,
   "sl_now": 3778.28393,
-  "checked": "2026-12-09T03:55:00+00:00",
-  "warned": true
+  "checked": "2026-12-09T04:00:00+00:00",
+  "warned": true,
+  "result": "TP1 then BE"
  },
  {
   "profile": "SWING",
@@ -997,6 +998,6 @@
   "status": "open",
   "hits": 0,
   "sl_now": 3733.8459380000004,
-  "checked": "2026-12-09T03:55:00+00:00"
+  "checked": "2026-12-09T04:00:00+00:00"
  }
 ]
