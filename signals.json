@@ -1186,11 +1186,12 @@
   "id": 34,
   "msg_id": 128,
   "time": "2026-12-09T22:05:09.827904+00:00",
-  "status": "open",
-  "hits": 2,
+  "status": "closed",
+  "hits": 3,
   "sl_now": 3783.454864571428,
-  "checked": "2026-12-10T21:35:00+00:00",
-  "warned": true
+  "checked": "2026-12-10T21:40:00+00:00",
+  "warned": true,
+  "result": "TP3"
  },
  {
   "profile": "SCALP",
@@ -1421,6 +1422,6 @@
   "status": "open",
   "hits": 2,
   "sl_now": 3711.3989597142854,
-  "checked": "2026-12-10T21:35:00+00:00"
+  "checked": "2026-12-10T21:40:00+00:00"
  }
 ]
