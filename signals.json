@@ -1462,5 +1462,41 @@
   "sl_now": 3653.550490285714,
   "checked": "2026-12-11T03:30:00+00:00",
   "result": "SL"
+ },
+ {
+  "profile": "SCALP",
+  "tf": "5min",
+  "trend_tf": "15min",
+  "side": "SELL",
+  "kind": "Continuation",
+  "strategy": "Price Action + EMA trend pullback",
+  "entry": 3647.83555,
+  "sl": 3659.5590462857144,
+  "rr": [
+   1.5,
+   3,
+   5
+  ],
+  "tps": [
+   3630.250305571428,
+   3612.665061142856,
+   3589.2180685714266
+  ],
+  "score": 5,
+  "bias": "DOWN",
+  "zlo": 3644.904675928571,
+  "zhi": 3649.007899628571,
+  "ctime": "03:45",
+  "strategies": [
+   "Price Action + EMA trend pullback"
+  ],
+  "watch": false,
+  "also": [],
+  "id": 42,
+  "msg_id": 154,
+  "time": "2026-12-11T03:50:11.564534+00:00",
+  "status": "open",
+  "hits": 0,
+  "sl_now": 3659.5590462857144
  }
 ]
