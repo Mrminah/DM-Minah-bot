@@ -1,4 +1,4 @@
-import os, json, urllib.request, urllib.parse
+import os, json, time, urllib.request, urllib.parse
 from datetime import datetime, timezone, timedelta
 
 TOKEN = os.environ["TELEGRAM_BOT_TOKEN"]
@@ -20,13 +20,25 @@ PROFILES = {
 # live pattern strategies for SWING. True = backtest-proven, False = watch only
 LIVE_PATTERNS = {"Turtle Soup": True, "CRT": True, "ICT": True,
                  "Quasimodo": False, "Order Block": False}
+CANDLE_PROFILES = ("SWING",)  # candle confirmation is shown on these profiles only
 
 
 def fetch(interval, size=120):
     q = urllib.parse.urlencode({"symbol": "XAU/USD", "interval": interval,
                                 "outputsize": size, "timezone": "UTC", "apikey": KEY})
-    with urllib.request.urlopen("https://api.twelvedata.com/time_series?" + q, timeout=20) as r:
-        d = json.loads(r.read())
+    url = "https://api.twelvedata.com/time_series?" + q
+    d, err = None, None
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(url, timeout=20) as r:
+                d = json.loads(r.read())
+            break
+        except Exception as e:
+            err = e
+            print("data fetch failed (try", attempt + 1, "):", e)
+            time.sleep(3)
+    if d is None:
+        raise RuntimeError(f"Network error: {err}")
     if "values" not in d:
         raise RuntimeError(f"Data error: {d.get('message', d)}")
     rows = list(reversed(d["values"]))[:-1]  # oldest first, drop forming candle
@@ -203,6 +215,23 @@ def merge(found):
     return out
 
 
+def add_candles(found, name, ec):
+    """Adds the matching candle pattern (if any) to SWING signals."""
+    if name not in CANDLE_PROFILES:
+        return
+    try:
+        import candles
+    except Exception as e:
+        print("candle module error:", e)
+        return
+    for s in found:
+        try:
+            s["candle"] = candles.candle_signal(ec, s["side"]) or ""
+            s["candle_on"] = True
+        except Exception as e:
+            print("candle check error:", e)
+
+
 def pips(a, b):
     return abs(a - b) / PIP
 
@@ -224,6 +253,12 @@ def fmt(s):
     head = "👀 WATCH ONLY | " if s.get("watch") else ""
     also = ("Also agrees: " + ", ".join(s["also"]) + "\n") if s.get("also") else ""
     warn = "Limited testing, small sample. Demo only.\n" if s.get("watch") else ""
+    candle = ""
+    if s.get("candle_on"):
+        if s.get("candle"):
+            candle = f"Candle confirmation: {s['candle']} ✓\n"
+        else:
+            candle = "Candle confirmation: none (no matching candle pattern)\n"
     return (f"{head}{icon} SIGNAL {tag_of(s)}| {s['side']} XAUUSD | {s['profile']} ({s['tf']})\n"
             f"Type: {s['kind']}\nStrategy: {s['strategy']}\n{also}{warn}"
             f"Entry: {s['entry']:.2f}\n"
@@ -232,6 +267,7 @@ def fmt(s):
             f"SL: {s['sl']:.2f} | {pips(s['sl'], s['entry']):.0f} pips\n"
             + "\n".join(lines) +
             f"\nTrend bias ({s['trend_tf']}): {s['bias']}\n"
+            f"{candle}"
             f"Rule score: {s['score']}/5\n\n"
             f"Late? Skip this trade if price is already {word} {skip:.2f}.\n\n"
             f"Trade plan:\n"
@@ -243,19 +279,26 @@ def fmt(s):
 
 
 def send(text, reply_to=None):
-    """Send a Telegram message. Returns its message id (or None)."""
+    """Send a Telegram message with retries.
+    Returns the message id on success, or None if it could not be sent."""
     params = {"chat_id": CHAT_ID, "text": text}
     if reply_to:
         params["reply_to_message_id"] = reply_to
         params["allow_sending_without_reply"] = "true"
     url = f"https://api.telegram.org/bot{TOKEN}/sendMessage"
     body = urllib.parse.urlencode(params).encode()
-    with urllib.request.urlopen(url, data=body, timeout=20) as r:
-        raw = r.read()
-    try:
-        return json.loads(raw)["result"]["message_id"]
-    except Exception:
-        return None
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(url, data=body, timeout=20) as r:
+                raw = r.read()
+            try:
+                return json.loads(raw)["result"]["message_id"]
+            except Exception:
+                return 0
+        except Exception as e:
+            print("telegram send failed (try", attempt + 1, "):", e)
+            time.sleep(3)
+    return None
 
 
 def floor5(dt):
@@ -342,46 +385,54 @@ def shift_check(log, name, bias_now, found):
 def main():
     now = datetime.now(timezone.utc)
     log = json.load(open(LOG)) if os.path.exists(LOG) else []
-    c5 = fetch("5min", 288)
-    track(log, c5, now)
-    for name, p in PROFILES.items():
-        if name == "SWING" and now.minute > 9:
-            print(name, "skipped (checked at the top of each hour)")
-            continue
-        ec = c5[-120:] if p["entry"] == "5min" else fetch(p["entry"])
-        tc = fetch(p["trend"])
-        closed = ec[-1]["t"] + timedelta(minutes=MINS[p["entry"]])
-        if (now - closed).total_seconds() / 60 > p["max_age"]:
-            print(name, "market closed or data stale")
-            continue
-        found = analyse(name, p, ec, tc, MODE)
-        for s in found:
-            s["strategies"] = [s["strategy"]]
-            s["watch"] = False
-        if name == "SWING":
-            found += pattern_signals(name, p, ec, tc)
-        found = merge(found)
-        print(name, "setups found:", len(found))
-        shift_check(log, name, trend(tc)[0], found)
-        for s in found:
-            recent = []
-            for x in log:
-                if x["profile"] != name or x["side"] != s["side"]:
-                    continue
-                mins = (now - datetime.fromisoformat(x["time"])).total_seconds() / 60
-                old = set(x.get("strategies", [x["strategy"]]))
-                if p["cooldown"] > mins and old & set(s["strategies"]):
-                    recent.append(x)
-            if recent:
+    try:
+        c5 = fetch("5min", 288)
+        track(log, c5, now)
+        for name, p in PROFILES.items():
+            if name == "SWING" and now.minute > 9:
+                print(name, "skipped (checked at the top of each hour)")
                 continue
-            s["id"] = len(log) + 1
-            s["msg_id"] = send(fmt(s))
-            s["time"] = now.isoformat()
-            s["status"] = "open"
-            s["hits"] = 0
-            s["sl_now"] = s["sl"]
-            log.append(s)
-    json.dump(log, open(LOG, "w"), indent=1)
+            ec = c5[-120:] if p["entry"] == "5min" else fetch(p["entry"])
+            tc = fetch(p["trend"])
+            closed = ec[-1]["t"] + timedelta(minutes=MINS[p["entry"]])
+            if (now - closed).total_seconds() / 60 > p["max_age"]:
+                print(name, "market closed or data stale")
+                continue
+            found = analyse(name, p, ec, tc, MODE)
+            for s in found:
+                s["strategies"] = [s["strategy"]]
+                s["watch"] = False
+            if name == "SWING":
+                found += pattern_signals(name, p, ec, tc)
+            found = merge(found)
+            add_candles(found, name, ec)
+            print(name, "setups found:", len(found))
+            shift_check(log, name, trend(tc)[0], found)
+            for s in found:
+                recent = []
+                for x in log:
+                    if x["profile"] != name or x["side"] != s["side"]:
+                        continue
+                    mins = (now - datetime.fromisoformat(x["time"])).total_seconds() / 60
+                    old = set(x.get("strategies", [x["strategy"]]))
+                    if p["cooldown"] > mins and old & set(s["strategies"]):
+                        recent.append(x)
+                if recent:
+                    continue
+                s["id"] = len(log) + 1
+                mid = send(fmt(s))
+                if mid is None:
+                    print("signal not delivered, will retry on the next run")
+                    continue
+                s["msg_id"] = mid or None
+                s["time"] = now.isoformat()
+                s["status"] = "open"
+                s["hits"] = 0
+                s["sl_now"] = s["sl"]
+                log.append(s)
+    finally:
+        with open(LOG, "w") as f:
+            json.dump(log, f, indent=1)
 
 
 if __name__ == "__main__":
