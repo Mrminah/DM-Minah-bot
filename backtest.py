@@ -1,10 +1,14 @@
 import json, time, urllib.request, urllib.parse
+from collections import defaultdict
 from datetime import datetime, timedelta, timezone
 import bot
 import patterns
+import candles
 
 CFG = {"SCALP": (6, 3, 288), "SWING": (2, 1, 120)}
 COST = 0.30
+GROUPS = ["Pullback", "Sweep reversal", "Turtle Soup", "CRT", "ICT",
+          "Quasimodo", "Order Block", "Break & Retest"]
 
 
 def parse(v):
@@ -71,23 +75,8 @@ def trade_r(s, cands):
     return (sum(rr[:hits]) + (3 - hits) * mark) / 3
 
 
-def mean(l):
-    return sum(l) / len(l) if l else 0.0
-
-
-def line(label, rows, srows, mid):
-    if not rows:
-        return label + ": no signals"
-    n = len(rows)
-    avg = mean([r for _, r in rows])
-    h1 = [r for i, r in rows if mid > i]
-    h2 = [r for i, r in rows if i >= mid]
-    ok = "✅ " if n >= 30 and avg > 0 and mean(h1) > 0 and mean(h2) > 0 else ""
-    if srows:
-        s2 = str(len(srows)) + " | " + f"{mean([r for _, r in srows]):+.2f}R"
-    else:
-        s2 = "0"
-    return f"{ok}{label}: {n} | {avg:+.2f}R ({mean(h1):+.2f}/{mean(h2):+.2f}) | LN/NY {s2}"
+def avg(l):
+    return f"{sum(l) / len(l):+.2f}R" if l else "n/a"
 
 
 def run(name):
@@ -98,9 +87,8 @@ def run(name):
     em = timedelta(minutes=bot.MINS[p["entry"]])
     tm = timedelta(minutes=bot.MINS[p["trend"]])
     cd = p["cooldown"] / bot.MINS[p["entry"]]
-    stats = {l: {"all": [], "sess": []} for l in patterns.LABELS}
-    last = {l: {} for l in patterns.LABELS}
-    mid = len(ec_all) // 2
+    rows = []
+    last = {}
     k = 0
     for i in range(119, len(ec_all) - 1):
         close = ec_all[i]["t"] + em
@@ -110,23 +98,54 @@ def run(name):
         if 60 > len(tc):
             continue
         window = ec_all[i - 119:i + 1]
-        in_sess = bot.SESSION[1] > window[-1]["t"].hour >= bot.SESSION[0]
-        found = patterns.detect_all(name, p, window, tc)
-        for label, sigs in found.items():
-            for s in sigs:
-                if cd > i - last[label].get(s["side"], -10**9):
-                    continue
-                last[label][s["side"]] = i
-                r = trade_r(s, ec_all[i + 1:i + 1 + exp])
-                r -= COST / abs(s["entry"] - s["sl"])
-                stats[label]["all"].append((i, r))
-                if in_sess:
-                    stats[label]["sess"].append((i, r))
+        sigs = []
+        for s in bot.analyse(name, p, window, tc, "new"):
+            g = "Pullback" if s["kind"] == "Continuation" else "Sweep reversal"
+            sigs.append((g, s))
+        det = patterns.detect_all(name, p, window, tc)
+        for g in ["Turtle Soup", "CRT", "ICT", "Quasimodo", "Order Block"]:
+            for s in det.get(g, []):
+                sigs.append((g, s))
+        for s in candles.break_retest(name, p, window, tc):
+            sigs.append(("Break & Retest", s))
+        for g, s in sigs:
+            key = (g, s["side"])
+            if cd > i - last.get(key, -10**9):
+                continue
+            last[key] = i
+            r = trade_r(s, ec_all[i + 1:i + 1 + exp])
+            r -= COST / abs(s["entry"] - s["sl"])
+            cn = candles.candle_signal(window, s["side"])
+            rows.append((i, g, cn, r))
+    mid = len(ec_all) // 2
     span = f"{ec_all[0]['t']:%d %b %Y} to {ec_all[-1]['t']:%d %b %Y}"
-    lines = [f"🔬 PATTERN BACKTEST {name} ({p['entry']})", span,
-             "avg R (1st half/2nd half) | London+NY only", ""]
-    for l in patterns.LABELS:
-        lines.append(line(l, stats[l]["all"], stats[l]["sess"], mid))
+    lines = [f"🔬 CANDLE TEST {name} ({p['entry']})", span,
+             "avg R: signals WITH a matching candle vs WITHOUT", ""]
+    for g in GROUPS:
+        a1 = [r for i, gg, cn, r in rows if gg == g and cn]
+        a2 = [r for i, gg, cn, r in rows if gg == g and not cn]
+        lines.append(f"{g}: with {len(a1)} {avg(a1)} | without {len(a2)} {avg(a2)}")
+    w1 = [(i, r) for i, g, cn, r in rows if cn]
+    w2 = [(i, r) for i, g, cn, r in rows if not cn]
+    lines.append("")
+    for label, grp in (("ALL with candle", w1), ("ALL without candle", w2)):
+        h1 = [r for i, r in grp if mid > i]
+        h2 = [r for i, r in grp if i >= mid]
+        lines.append(f"{label}: {len(grp)} | {avg([r for i, r in grp])} "
+                     f"(1st half {avg(h1)} / 2nd half {avg(h2)})")
+    br = [(i, r) for i, g, cn, r in rows if g == "Break & Retest"]
+    b1 = [r for i, r in br if mid > i]
+    b2 = [r for i, r in br if i >= mid]
+    lines.append(f"Break & Retest overall: {len(br)} | {avg([r for i, r in br])} "
+                 f"(1st half {avg(b1)} / 2nd half {avg(b2)})")
+    kinds = defaultdict(list)
+    for i, g, cn, r in rows:
+        if cn:
+            kinds[cn].append(r)
+    lines.append("")
+    lines.append("By candle type:")
+    for cn in sorted(kinds):
+        lines.append(f"{cn}: {len(kinds[cn])} | {avg(kinds[cn])}")
     return "\n".join(lines)
 
 
@@ -136,7 +155,7 @@ if __name__ == "__main__":
         print(text)
         bot.send(text)
     note = ("Plan modelled: 3 equal parts exit at TP1/TP2/TP3, SL to entry after TP1, "
-            "to TP1 after TP2. Spread cost included. Tick = positive over 30+ trades "
-            "and in both halves. Past results do not guarantee future results.")
+            "to TP1 after TP2. Spread cost included. "
+            "Past results do not guarantee future results.")
     print(note)
     bot.send(note)
