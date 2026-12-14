@@ -1764,10 +1764,11 @@
   "id": 49,
   "msg_id": 176,
   "time": "2026-12-14T02:50:11.720004+00:00",
-  "status": "open",
+  "status": "closed",
   "hits": 2,
   "sl_now": 3711.035288285714,
-  "checked": "2026-12-14T05:05:00+00:00"
+  "checked": "2026-12-14T05:10:00+00:00",
+  "result": "TP2 then SL"
  },
  {
   "profile": "SWING",
