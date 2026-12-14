@@ -1688,10 +1688,11 @@
   "id": 47,
   "msg_id": 172,
   "time": "2026-12-14T00:00:17.793389+00:00",
-  "status": "open",
+  "status": "closed",
   "hits": 0,
   "sl_now": 3727.484516,
-  "checked": "2026-12-14T01:10:00+00:00"
+  "checked": "2026-12-14T01:15:00+00:00",
+  "result": "SL"
  },
  {
   "profile": "SCALP",
