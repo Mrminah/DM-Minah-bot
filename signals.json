@@ -2001,7 +2001,7 @@
   "status": "open",
   "hits": 1,
   "sl_now": 3663.68024,
-  "checked": "2026-12-15T09:15:00+00:00",
+  "checked": "2026-12-15T09:20:00+00:00",
   "warned": true
  },
  {
@@ -2232,10 +2232,11 @@
   "id": 61,
   "msg_id": 205,
   "time": "2026-12-15T06:55:11.195041+00:00",
-  "status": "open",
+  "status": "closed",
   "hits": 1,
   "sl_now": 3698.55075,
-  "checked": "2026-12-15T09:15:00+00:00"
+  "checked": "2026-12-15T09:20:00+00:00",
+  "result": "TP1 then BE"
  },
  {
   "profile": "SCALP",
