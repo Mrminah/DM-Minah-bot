@@ -2778,11 +2778,12 @@
   "id": 75,
   "msg_id": 239,
   "time": "2026-12-16T17:05:10.231117+00:00",
-  "status": "open",
+  "status": "closed",
   "hits": 2,
   "sl_now": 3650.638130285715,
-  "checked": "2026-12-17T16:50:00+00:00",
-  "warned": true
+  "checked": "2026-12-17T16:55:00+00:00",
+  "warned": true,
+  "result": "TP2 then expired"
  },
  {
   "profile": "SCALP",
