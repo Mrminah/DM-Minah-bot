@@ -3096,5 +3096,43 @@
   "sl_now": 3707.08383,
   "checked": "2026-12-17T20:20:00+00:00",
   "result": "TP1 then BE"
+ },
+ {
+  "profile": "SWING",
+  "tf": "1h",
+  "trend_tf": "4h",
+  "side": "BUY",
+  "kind": "Pattern",
+  "strategy": "CRT",
+  "entry": 3699.53126,
+  "sl": 3682.445750142857,
+  "rr": [
+   2,
+   4,
+   6
+  ],
+  "tps": [
+   3733.7022797142868,
+   3767.8732994285733,
+   3802.04431914286
+  ],
+  "score": 3,
+  "bias": "DOWN",
+  "zlo": 3697.822709014286,
+  "zhi": 3703.802637464286,
+  "ctime": "01:00",
+  "strategies": [
+   "CRT"
+  ],
+  "watch": false,
+  "also": [],
+  "candle": "Bullish engulfing",
+  "candle_on": true,
+  "id": 84,
+  "msg_id": 267,
+  "time": "2026-12-18T01:05:12.395486+00:00",
+  "status": "open",
+  "hits": 0,
+  "sl_now": 3682.445750142857
  }
 ]
