@@ -3407,7 +3407,7 @@
   "status": "open",
   "hits": 1,
   "sl_now": 3652.87578,
-  "checked": "2026-12-21T09:50:00+00:00"
+  "checked": "2026-12-21T09:55:00+00:00"
  },
  {
   "profile": "SCALP",
@@ -3484,5 +3484,47 @@
   "sl_now": 3649.347322285714,
   "checked": "2026-12-21T09:40:00+00:00",
   "result": "SL"
+ },
+ {
+  "profile": "SWING",
+  "tf": "1h",
+  "trend_tf": "4h",
+  "side": "BUY",
+  "kind": "Pattern",
+  "strategy": "CRT",
+  "entry": 3651.79382,
+  "sl": 3640.2242185714285,
+  "rr": [
+   2,
+   4,
+   6
+  ],
+  "tps": [
+   3674.9330228571425,
+   3698.072225714285,
+   3721.211428571428
+  ],
+  "score": 3,
+  "bias": "DOWN",
+  "zlo": 3650.6368598571426,
+  "zhi": 3654.6862203571427,
+  "ctime": "10:00",
+  "strategies": [
+   "CRT",
+   "ICT",
+   "PO3"
+  ],
+  "watch": false,
+  "also": [
+   "ICT confluence (CRT + PO3)"
+  ],
+  "candle": "Bullish engulfing",
+  "candle_on": true,
+  "id": 94,
+  "msg_id": 293,
+  "time": "2026-12-21T10:05:16.186595+00:00",
+  "status": "open",
+  "hits": 0,
+  "sl_now": 3640.2242185714285
  }
 ]
