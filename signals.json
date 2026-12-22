@@ -4036,6 +4036,45 @@
   "status": "open",
   "hits": 0,
   "sl_now": 3564.647711,
-  "checked": "2026-12-22T15:50:00+00:00"
+  "checked": "2026-12-22T15:55:00+00:00",
+  "warned": true
+ },
+ {
+  "profile": "SWING",
+  "tf": "1h",
+  "trend_tf": "4h",
+  "side": "SELL",
+  "kind": "Pattern",
+  "strategy": "CRT",
+  "entry": 3603.01952,
+  "sl": 3618.112537142857,
+  "rr": [
+   2,
+   4,
+   6
+  ],
+  "tps": [
+   3572.8334857142854,
+   3542.647451428571,
+   3512.4614171428566
+  ],
+  "score": 4,
+  "bias": "DOWN",
+  "zlo": 3599.2462657142855,
+  "zhi": 3604.5288217142856,
+  "ctime": "16:00",
+  "strategies": [
+   "CRT"
+  ],
+  "watch": false,
+  "also": [],
+  "candle": "",
+  "candle_on": true,
+  "id": 108,
+  "msg_id": 331,
+  "time": "2026-12-22T16:05:17.299548+00:00",
+  "status": "open",
+  "hits": 0,
+  "sl_now": 3618.112537142857
  }
 ]
