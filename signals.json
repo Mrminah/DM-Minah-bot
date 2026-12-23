@@ -4310,11 +4310,12 @@
   "id": 114,
   "msg_id": 343,
   "time": "2026-12-23T07:05:12.729564+00:00",
-  "status": "open",
+  "status": "closed",
   "hits": 0,
   "sl_now": 3614.290485142857,
-  "checked": "2026-12-23T20:10:00+00:00",
-  "warned": true
+  "checked": "2026-12-23T20:15:00+00:00",
+  "warned": true,
+  "result": "SL"
  },
  {
   "profile": "SCALP",
