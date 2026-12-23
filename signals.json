@@ -4036,7 +4036,7 @@
   "status": "open",
   "hits": 0,
   "sl_now": 3564.647711,
-  "checked": "2026-12-23T05:50:00+00:00",
+  "checked": "2026-12-23T05:55:00+00:00",
   "warned": true
  },
  {
@@ -4076,7 +4076,8 @@
   "status": "open",
   "hits": 0,
   "sl_now": 3618.112537142857,
-  "checked": "2026-12-23T05:50:00+00:00"
+  "checked": "2026-12-23T05:55:00+00:00",
+  "warned": true
  },
  {
   "profile": "SCALP",
@@ -4231,5 +4232,43 @@
   "sl_now": 3612.004261857143,
   "checked": "2026-12-23T02:35:00+00:00",
   "result": "SL"
+ },
+ {
+  "profile": "SWING",
+  "tf": "1h",
+  "trend_tf": "4h",
+  "side": "BUY",
+  "kind": "Pattern",
+  "strategy": "CRT",
+  "entry": 3599.01011,
+  "sl": 3581.1470864285716,
+  "rr": [
+   2,
+   4,
+   6
+  ],
+  "tps": [
+   3634.7361571428573,
+   3670.4622042857145,
+   3706.1882514285717
+  ],
+  "score": 3,
+  "bias": "DOWN",
+  "zlo": 3597.2238076428575,
+  "zhi": 3603.475865892857,
+  "ctime": "06:00",
+  "strategies": [
+   "CRT"
+  ],
+  "watch": false,
+  "also": [],
+  "candle": "Strong bullish candle",
+  "candle_on": true,
+  "id": 113,
+  "msg_id": 342,
+  "time": "2026-12-23T06:05:30.092685+00:00",
+  "status": "open",
+  "hits": 0,
+  "sl_now": 3581.1470864285716
  }
 ]
