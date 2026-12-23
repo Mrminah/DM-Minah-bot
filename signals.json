@@ -4474,5 +4474,43 @@
   "sl_now": 3585.019389142857,
   "checked": "2026-12-23T16:25:00+00:00",
   "result": "SL"
+ },
+ {
+  "profile": "SWING",
+  "tf": "1h",
+  "trend_tf": "4h",
+  "side": "SELL",
+  "kind": "Pattern",
+  "strategy": "Turtle Soup",
+  "entry": 3620.92018,
+  "sl": 3628.9211932857143,
+  "rr": [
+   2,
+   4,
+   6
+  ],
+  "tps": [
+   3604.9181534285717,
+   3588.9161268571434,
+   3572.914100285715
+  ],
+  "score": 4,
+  "bias": "DOWN",
+  "zlo": 3618.9199266785718,
+  "zhi": 3621.7202813285717,
+  "ctime": "23:00",
+  "strategies": [
+   "Turtle Soup"
+  ],
+  "watch": false,
+  "also": [],
+  "candle": "",
+  "candle_on": true,
+  "id": 119,
+  "msg_id": 360,
+  "time": "2026-12-23T23:05:14.658276+00:00",
+  "status": "open",
+  "hits": 0,
+  "sl_now": 3628.9211932857143
  }
 ]
