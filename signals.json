@@ -4313,7 +4313,7 @@
   "status": "open",
   "hits": 0,
   "sl_now": 3614.290485142857,
-  "checked": "2026-12-23T17:15:00+00:00",
+  "checked": "2026-12-23T17:20:00+00:00",
   "warned": true
  },
  {
@@ -4392,10 +4392,11 @@
   "id": 116,
   "msg_id": 348,
   "time": "2026-12-23T10:05:13.814806+00:00",
-  "status": "open",
+  "status": "closed",
   "hits": 1,
   "sl_now": 3602.79807,
-  "checked": "2026-12-23T17:15:00+00:00"
+  "checked": "2026-12-23T17:20:00+00:00",
+  "result": "TP1 then BE"
  },
  {
   "profile": "SCALP",
