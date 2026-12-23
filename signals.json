@@ -4074,11 +4074,12 @@
   "id": 108,
   "msg_id": 331,
   "time": "2026-12-22T16:05:17.299548+00:00",
-  "status": "open",
+  "status": "closed",
   "hits": 1,
   "sl_now": 3603.01952,
-  "checked": "2026-12-23T15:50:00+00:00",
-  "warned": true
+  "checked": "2026-12-23T15:55:00+00:00",
+  "warned": true,
+  "result": "TP1 then expired"
  },
  {
   "profile": "SCALP",
@@ -4312,7 +4313,7 @@
   "status": "open",
   "hits": 0,
   "sl_now": 3614.290485142857,
-  "checked": "2026-12-23T15:50:00+00:00",
+  "checked": "2026-12-23T15:55:00+00:00",
   "warned": true
  },
  {
@@ -4394,7 +4395,7 @@
   "status": "open",
   "hits": 1,
   "sl_now": 3602.79807,
-  "checked": "2026-12-23T15:50:00+00:00"
+  "checked": "2026-12-23T15:55:00+00:00"
  },
  {
   "profile": "SCALP",
