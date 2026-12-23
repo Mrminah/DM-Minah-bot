@@ -4077,7 +4077,7 @@
   "status": "open",
   "hits": 0,
   "sl_now": 3618.112537142857,
-  "checked": "2026-12-23T14:30:00+00:00",
+  "checked": "2026-12-23T14:35:00+00:00",
   "warned": true
  },
  {
@@ -4312,7 +4312,7 @@
   "status": "open",
   "hits": 0,
   "sl_now": 3614.290485142857,
-  "checked": "2026-12-23T14:30:00+00:00",
+  "checked": "2026-12-23T14:35:00+00:00",
   "warned": true
  },
  {
@@ -4394,6 +4394,42 @@
   "status": "open",
   "hits": 1,
   "sl_now": 3602.79807,
-  "checked": "2026-12-23T14:30:00+00:00"
+  "checked": "2026-12-23T14:35:00+00:00"
+ },
+ {
+  "profile": "SCALP",
+  "tf": "5min",
+  "trend_tf": "15min",
+  "side": "SELL",
+  "kind": "Continuation",
+  "strategy": "Price Action + EMA trend pullback",
+  "entry": 3586.53777,
+  "sl": 3591.2766405714287,
+  "rr": [
+   1.5,
+   3,
+   5
+  ],
+  "tps": [
+   3579.429464142857,
+   3572.3211582857134,
+   3562.8434171428557
+  ],
+  "score": 5,
+  "bias": "DOWN",
+  "zlo": 3585.3530523571426,
+  "zhi": 3587.0116570571427,
+  "ctime": "14:40",
+  "strategies": [
+   "Price Action + EMA trend pullback"
+  ],
+  "watch": false,
+  "also": [],
+  "id": 117,
+  "msg_id": 352,
+  "time": "2026-12-23T14:45:16.238317+00:00",
+  "status": "open",
+  "hits": 0,
+  "sl_now": 3591.2766405714287
  }
 ]
