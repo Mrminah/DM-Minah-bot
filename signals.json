@@ -4593,7 +4593,8 @@
   "status": "open",
   "hits": 1,
   "sl_now": 3621.35103,
-  "checked": "2026-12-24T09:50:00+00:00"
+  "checked": "2026-12-24T09:55:00+00:00",
+  "warned": true
  },
  {
   "profile": "SCALP",
@@ -4630,7 +4631,7 @@
   "status": "open",
   "hits": 2,
   "sl_now": 3642.547086714286,
-  "checked": "2026-12-24T09:50:00+00:00"
+  "checked": "2026-12-24T09:55:00+00:00"
  },
  {
   "profile": "SCALP",
@@ -4667,7 +4668,7 @@
   "status": "open",
   "hits": 1,
   "sl_now": 3647.91961,
-  "checked": "2026-12-24T09:50:00+00:00"
+  "checked": "2026-12-24T09:55:00+00:00"
  },
  {
   "profile": "SCALP",
@@ -4704,6 +4705,50 @@
   "status": "open",
   "hits": 0,
   "sl_now": 3648.6068451428573,
-  "checked": "2026-12-24T09:50:00+00:00"
+  "checked": "2026-12-24T09:55:00+00:00"
+ },
+ {
+  "profile": "SWING",
+  "tf": "1h",
+  "trend_tf": "4h",
+  "side": "SELL",
+  "kind": "Pattern",
+  "strategy": "Turtle Soup",
+  "entry": 3654.96655,
+  "sl": 3665.451994857143,
+  "rr": [
+   2,
+   4,
+   6
+  ],
+  "tps": [
+   3633.9956602857146,
+   3613.024770571429,
+   3592.0538808571437
+  ],
+  "score": 3,
+  "bias": "RANGE",
+  "zlo": 3652.3451887857145,
+  "zhi": 3656.015094485714,
+  "ctime": "10:00",
+  "strategies": [
+   "Turtle Soup",
+   "CRT",
+   "ICT",
+   "PO3"
+  ],
+  "watch": false,
+  "also": [
+   "CRT",
+   "ICT confluence (Turtle Soup + CRT + PO3)"
+  ],
+  "candle": "",
+  "candle_on": true,
+  "id": 125,
+  "msg_id": 375,
+  "time": "2026-12-24T10:05:16.639018+00:00",
+  "status": "open",
+  "hits": 0,
+  "sl_now": 3665.451994857143
  }
 ]
