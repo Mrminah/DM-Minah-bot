@@ -5101,7 +5101,7 @@
   "status": "open",
   "hits": 0,
   "sl_now": 3600.6995975714285,
-  "checked": "2026-12-29T07:50:00+00:00"
+  "checked": "2026-12-29T07:55:00+00:00"
  },
  {
   "profile": "SCALP",
@@ -5140,5 +5140,51 @@
   "sl_now": 3610.0762730000006,
   "checked": "2026-12-29T05:55:00+00:00",
   "result": "TP2 then SL"
+ },
+ {
+  "profile": "SWING",
+  "tf": "1h",
+  "trend_tf": "4h",
+  "side": "SELL",
+  "kind": "Reversal",
+  "strategy": "Liquidity sweep above swing high",
+  "entry": 3611.76312,
+  "sl": 3623.1066734285714,
+  "rr": [
+   2,
+   4,
+   6
+  ],
+  "tps": [
+   3589.0760131428574,
+   3566.3889062857147,
+   3543.701799428572
+  ],
+  "score": 4,
+  "bias": "DOWN",
+  "zlo": 3608.9272316428574,
+  "zhi": 3612.8974753428574,
+  "ctime": "08:00",
+  "strategies": [
+   "Liquidity sweep above swing high",
+   "Turtle Soup",
+   "CRT",
+   "ICT",
+   "PO3"
+  ],
+  "watch": false,
+  "also": [
+   "Turtle Soup",
+   "CRT",
+   "ICT confluence (Turtle Soup + CRT + PO3)"
+  ],
+  "candle": "",
+  "candle_on": true,
+  "id": 136,
+  "msg_id": 407,
+  "time": "2026-12-29T08:05:13.840506+00:00",
+  "status": "open",
+  "hits": 0,
+  "sl_now": 3623.1066734285714
  }
 ]
