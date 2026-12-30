@@ -5265,6 +5265,45 @@
   "status": "open",
   "hits": 0,
   "sl_now": 3530.787322714286,
-  "checked": "2026-12-30T07:50:00+00:00"
+  "checked": "2026-12-30T07:55:00+00:00",
+  "warned": true
+ },
+ {
+  "profile": "SWING",
+  "tf": "1h",
+  "trend_tf": "4h",
+  "side": "SELL",
+  "kind": "Continuation",
+  "strategy": "Price Action + EMA trend pullback",
+  "entry": 3561.81483,
+  "sl": 3573.795650285714,
+  "rr": [
+   2,
+   4,
+   6
+  ],
+  "tps": [
+   3537.853189428571,
+   3513.8915488571424,
+   3489.9299082857137
+  ],
+  "score": 5,
+  "bias": "DOWN",
+  "zlo": 3558.819624928571,
+  "zhi": 3563.012912028571,
+  "ctime": "08:00",
+  "strategies": [
+   "Price Action + EMA trend pullback"
+  ],
+  "watch": false,
+  "also": [],
+  "candle": "",
+  "candle_on": true,
+  "id": 139,
+  "msg_id": 415,
+  "time": "2026-12-30T08:05:13.329578+00:00",
+  "status": "open",
+  "hits": 0,
+  "sl_now": 3573.795650285714
  }
 ]
