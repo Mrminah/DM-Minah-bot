@@ -5303,11 +5303,12 @@
   "id": 139,
   "msg_id": 415,
   "time": "2026-12-30T08:05:13.329578+00:00",
-  "status": "open",
+  "status": "closed",
   "hits": 2,
   "sl_now": 3537.853189428571,
-  "checked": "2026-12-30T22:05:00+00:00",
-  "warned": true
+  "checked": "2026-12-30T22:10:00+00:00",
+  "warned": true,
+  "result": "TP2 then SL"
  },
  {
   "profile": "SCALP",
