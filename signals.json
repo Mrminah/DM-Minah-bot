@@ -5433,7 +5433,7 @@
   "status": "open",
   "hits": 1,
   "sl_now": 3530.63829,
-  "checked": "2026-12-31T14:05:00+00:00",
+  "checked": "2026-12-31T14:10:00+00:00",
   "warned": true
  },
  {
@@ -5473,11 +5473,12 @@
   "id": 143,
   "msg_id": 430,
   "time": "2026-12-31T06:05:15.413110+00:00",
-  "status": "open",
+  "status": "closed",
   "hits": 0,
   "sl_now": 3581.764435285714,
-  "checked": "2026-12-31T14:05:00+00:00",
-  "warned": true
+  "checked": "2026-12-31T14:10:00+00:00",
+  "warned": true,
+  "result": "SL"
  },
  {
   "profile": "SWING",
